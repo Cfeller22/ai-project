@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Study Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f7f6f3;
+    color: #1a1a1a;
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .wrap {
+    max-width: 660px;
+    margin: 0 auto;
+  }
+
+  /* API Key banner */
+  .api-banner {
+    background: #fff;
+    border: 0.5px solid #ddd;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.75rem;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .api-banner label {
+    font-size: 13px;
+    color: #555;
+    white-space: nowrap;
+  }
+  .api-banner input {
+    flex: 1;
+    min-width: 180px;
+    padding: 8px 12px;
+    border: 0.5px solid #ccc;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    background: #f7f6f3;
+    color: #1a1a1a;
+  }
+  .api-banner input:focus { outline: none; border-color: #7F77DD; }
+  .api-note {
+    font-size: 12px;
+    color: #888;
+    width: 100%;
+  }
+  .api-note a { color: #534AB7; text-decoration: none; }
+  .api-note a:hover { text-decoration: underline; }
+
+  /* Hero */
+  .hero { text-align: center; margin-bottom: 2rem; }
+  .hero-icon {
+    width: 56px; height: 56px;
+    background: #EEEDFE;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1rem;
+  }
+  .hero-icon svg { width: 28px; height: 28px; }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 30px;
+    font-weight: 400;
+    color: #1a1a1a;
+    letter-spacing: -0.3px;
+  }
+  .hero p { font-size: 14px; color: #777; margin-top: 6px; }
+
+  /* Subject pills */
+  .subjects { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 1.75rem; }
+  .subj {
+    padding: 6px 16px; border-radius: 20px;
+    border: 0.5px solid #ccc; background: #fff;
+    font-size: 13px; cursor: pointer; color: #666;
+    transition: all 0.15s; font-family: 'DM Sans', sans-serif;
+  }
+  .subj.on { background: #EEEDFE; border-color: #AFA9EC; color: #3C3489; font-weight: 500; }
+  .subj:hover:not(.on) { background: #f0efe9; }
+
+  /* Tabs */
+  .tabs {
+    display: flex; justify-content: center; gap: 4px;
+    margin-bottom: 1.75rem;
+    background: #eeecea; border-radius: 12px; padding: 4px;
+  }
+  .tab {
+    padding: 8px 18px; font-size: 13px; cursor: pointer;
+    color: #888; border-radius: 9px; transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif; font-weight: 400;
+    border: none; background: transparent;
+  }
+  .tab.on {
+    background: #fff; color: #534AB7;
+    font-weight: 500; border: 0.5px solid #ddd;
+  }
+
+  /* Panels */
+  .panel { display: none; }
+  .panel.on { display: block; }
+
+  /* Cards */
+  .card {
+    background: #fff; border: 0.5px solid #ddd;
+    border-radius: 12px; padding: 1.5rem;
+  }
+  .field-label {
+    font-size: 11px; font-weight: 500; color: #aaa;
+    text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px;
+  }
+
+  /* Inputs */
+  textarea {
+    width: 100%; min-height: 130px;
+    padding: 12px 14px; border: 0.5px solid #ccc;
+    border-radius: 8px; font-size: 14px; line-height: 1.7;
+    resize: vertical; color: #1a1a1a; background: #f7f6f3;
+    font-family: 'DM Sans', sans-serif;
+  }
+  textarea:focus { outline: none; border-color: #7F77DD; background: #fff; box-shadow: 0 0 0 3px rgba(127,119,221,0.1); }
+
+  input[type="text"] {
+    width: 100%; padding: 10px 14px;
+    border: 0.5px solid #ccc; border-radius: 8px;
+    font-size: 14px; color: #1a1a1a; background: #f7f6f3;
+    font-family: 'DM Sans', sans-serif;
+  }
+  input[type="text"]:focus { outline: none; border-color: #5DCAA5; background: #fff; box-shadow: 0 0 0 3px rgba(93,202,165,0.1); }
+
+  select {
+    padding: 8px 12px; border: 0.5px solid #ccc; border-radius: 8px;
+    font-size: 13px; color: #555; background: #f7f6f3;
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+  }
+
+  .controls { display: flex; gap: 10px; margin-top: 12px; align-items: center; flex-wrap: wrap; }
+
+  /* Buttons */
+  .btn { padding: 9px 22px; border-radius: 8px; font-size: 14px; cursor: pointer; font-weight: 500; transition: all 0.15s; font-family: 'DM Sans', sans-serif; border: none; }
+  .btn-main { background: #534AB7; color: #EEEDFE; }
+  .btn-main:hover { background: #3C3489; }
+  .btn-main:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-soft { background: #EEEDFE; color: #3C3489; border: 0.5px solid #AFA9EC; }
+  .btn-soft:hover { background: #CECBF6; }
+
+  /* Output */
+  .out-box {
+    margin-top: 1.25rem; background: #f7f6f3;
+    border-radius: 12px; border: 0.5px solid #ddd;
+    padding: 1.25rem; min-height: 70px;
+  }
+  .out-label { font-size: 11px; font-weight: 500; color: #aaa; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+  .out-text { font-size: 14px; line-height: 1.85; color: #1a1a1a; white-space: pre-wrap; }
+  .empty { text-align: center; padding: 1.5rem; color: #bbb; font-size: 13px; }
+
+  /* Loading dots */
+  .dots { display: inline-flex; gap: 5px; align-items: center; }
+  .dots span { width: 7px; height: 7px; border-radius: 50%; background: #7F77DD; animation: bop 1s infinite; }
+  .dots span:nth-child(2) { animation-delay: .15s; }
+  .dots span:nth-child(3) { animation-delay: .3s; }
+  @keyframes bop { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-7px)} }
+
+  /* Level pills */
+  .levels { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .lv {
+    padding: 5px 14px; border-radius: 20px;
+    border: 0.5px solid #ccc; font-size: 12px; cursor: pointer;
+    color: #777; transition: all .12s; font-family: 'DM Sans', sans-serif; background: #fff;
+  }
+  .lv.on { background: #E1F5EE; border-color: #5DCAA5; color: #085041; font-weight: 500; }
+
+  /* Quiz cards */
+  .qcard { background: #fff; border: 0.5px solid #ddd; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 10px; }
+  .qcard p { font-size: 14px; font-weight: 500; margin-bottom: 10px; color: #1a1a1a; }
+  .opt {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px; border-radius: 8px;
+    border: 0.5px solid #ddd; margin-bottom: 6px;
+    cursor: pointer; font-size: 13px; color: #666; transition: all .12s;
+  }
+  .opt:hover { background: #EEEDFE; border-color: #AFA9EC; color: #3C3489; }
+  .opt.ok { background: #E1F5EE; border-color: #5DCAA5; color: #085041; pointer-events: none; }
+  .opt.no { background: #FCEBEB; border-color: #F09595; color: #791F1F; pointer-events: none; }
+  .opt.lock { pointer-events: none; }
+  .lett { width: 24px; height: 24px; border-radius: 50%; border: 0.5px solid currentColor; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; flex-shrink: 0; }
+
+  /* Chain steps */
+  .steps { display: flex; align-items: center; gap: 8px; margin-bottom: 1.25rem; justify-content: center; flex-wrap: wrap; }
+  .step { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; background: #eeecea; color: #aaa; border: 0.5px solid #ddd; }
+  .step.go { background: #EEEDFE; color: #3C3489; border-color: #AFA9EC; }
+  .step.done { background: #E1F5EE; color: #085041; border-color: #5DCAA5; }
+  .arr { color: #bbb; font-size: 12px; }
+
+  hr.div { border: none; border-top: 0.5px solid #e5e5e5; margin: 1.25rem 0; }
+
+  /* Error */
+  .err { background: #FCEBEB; border: 0.5px solid #F09595; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #791F1F; margin-top: 1rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- API Key -->
+  <div class="api-banner">
+    <label for="apikey">Anthropic API key</label>
+    <input type="password" id="apikey" placeholder="sk-ant-…" autocomplete="off"/>
+    <span class="api-note">
+      Your key is used only in your browser and never stored.
+      Get one free at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>
+    </span>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#534AB7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+        <path d="M2 17l10 5 10-5"/>
+        <path d="M2 12l10 5 10-5"/>
+      </svg>
+    </div>
+    <h1>Study assistant</h1>
+    <p>Summarize notes &middot; Generate quizzes &middot; Explain anything</p>
+  </div>
+
+  <!-- Subject pills -->
+  <div class="subjects">
+    <button class="subj on" onclick="setSub(this,'Biology')">Biology</button>
+    <button class="subj" onclick="setSub(this,'Finance')">Finance</button>
+    <button class="subj" onclick="setSub(this,'History')">History</button>
+    <button class="subj" onclick="setSub(this,'Chemistry')">Chemistry</button>
+    <button class="subj" onclick="setSub(this,'Computer Science')">CS</button>
+    <button class="subj" onclick="setSub(this,'Economics')">Economics</button>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab on" onclick="goTab('sum',this)">Summarize</button>
+    <button class="tab" onclick="goTab('quiz',this)">Quiz me</button>
+    <button class="tab" onclick="goTab('exp',this)">Explain</button>
+    <button class="tab" onclick="goTab('chain',this)">Full workflow</button>
+  </div>
+
+  <!-- SUMMARIZE -->
+  <div class="panel on" id="p-sum">
+    <div class="card">
+      <div class="field-label">Your notes</div>
+      <textarea id="sum-notes" placeholder="Paste your notes here… e.g. 'Mitosis is the process of cell division resulting in two genetically identical daughter cells…'"></textarea>
+      <div class="controls">
+        <button class="btn btn-main" onclick="doSum()">Summarize</button>
+        <select id="sum-style">
+          <option value="bullet points">Bullet points</option>
+          <option value="paragraphs">Paragraphs</option>
+          <option value="key terms and definitions">Key terms table</option>
+        </select>
+      </div>
+    </div>
+    <div class="out-box" id="sum-out"><div class="empty">Your summary will appear here</div></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="panel" id="p-quiz">
+    <div class="card">
+      <div class="field-label">Your notes</div>
+      <textarea id="quiz-notes" placeholder="Paste your notes here to generate a quiz…"></textarea>
+      <div class="controls">
+        <button class="btn btn-main" onclick="doQuiz()">Generate quiz</button>
+        <select id="quiz-n">
+          <option value="3">3 questions</option>
+          <option value="5" selected>5 questions</option>
+          <option value="8">8 questions</option>
+        </select>
+        <select id="quiz-t">
+          <option value="multiple choice">Multiple choice</option>
+          <option value="true/false">True / false</option>
+        </select>
+      </div>
+    </div>
+    <div id="quiz-out" style="margin-top:1.25rem"><div class="empty" style="padding:2rem 0">Your quiz will appear here</div></div>
+  </div>
+
+  <!-- EXPLAIN -->
+  <div class="panel" id="p-exp">
+    <div class="card">
+      <div class="field-label">Concept</div>
+      <input type="text" id="exp-input" placeholder="e.g. Meiosis, Net Present Value, CRISPR, Photosynthesis" style="margin-bottom:14px"/>
+      <div class="field-label">Explanation level</div>
+      <div class="levels">
+        <button class="lv on" onclick="setLv(this,'ELI5')">ELI5</button>
+        <button class="lv" onclick="setLv(this,'Beginner')">Beginner</button>
+        <button class="lv" onclick="setLv(this,'Intermediate')">Intermediate</button>
+        <button class="lv" onclick="setLv(this,'Advanced')">Advanced</button>
+        <button class="lv" onclick="setLv(this,'Expert')">Expert</button>
+      </div>
+      <div class="controls">
+        <button class="btn btn-main" onclick="doExp()">Explain</button>
+        <button class="btn btn-soft" onclick="nextLv()">Next level up</button>
+      </div>
+    </div>
+    <div class="out-box" id="exp-out"><div class="empty">Choose a level and enter a concept</div></div>
+  </div>
+
+  <!-- FULL WORKFLOW -->
+  <div class="panel" id="p-chain">
+    <div class="steps">
+      <span class="step" id="cs1">1 — summarize</span>
+      <span class="arr">→</span>
+      <span class="step" id="cs2">2 — quiz</span>
+      <span class="arr">→</span>
+      <span class="step" id="cs3">3 — feedback</span>
+    </div>
+    <div class="card">
+      <div class="field-label">Your notes</div>
+      <textarea id="chain-notes" placeholder="Paste your notes here. The full AI workflow will summarize them, quiz you, then give personalized feedback…"></textarea>
+      <div class="controls">
+        <button class="btn btn-main" onclick="doChain()">Run full workflow</button>
+      </div>
+    </div>
+    <div id="chain-out" style="margin-top:1.25rem"><div class="empty" style="padding:2rem 0">The full AI workflow will run here step by step</div></div>
+  </div>
+
+</div>
+
+<script>
+  let sub = 'Biology', lv = 'ELI5', chainSum = '', chainAs = {};
+
+  function getKey() {
+    const k = document.getElementById('apikey').value.trim();
+    if (!k) { alert('Please enter your Anthropic API key at the top.'); return null; }
+    return k;
+  }
+
+  function setSub(b, s) {
+    document.querySelectorAll('.subj').forEach(x => x.classList.remove('on'));
+    b.classList.add('on'); sub = s;
+  }
+
+  function goTab(id, b) {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+    document.querySelectorAll('.panel').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    document.getElementById('p-' + id).classList.add('on');
+  }
+
+  function setLv(b, l) {
+    document.querySelectorAll('.lv').forEach(x => x.classList.remove('on'));
+    b.classList.add('on'); lv = l;
+  }
+
+  const LVS = ['ELI5','Beginner','Intermediate','Advanced','Expert'];
+  function nextLv() {
+    const i = LVS.indexOf(lv);
+    const n = LVS[(i + 1) % LVS.length];
+    document.querySelectorAll('.lv').forEach(b => b.classList.toggle('on', b.textContent === n));
+    lv = n; doExp();
+  }
+
+  function spin(el, label) {
+    el.innerHTML = `<div class="out-label">${label || 'Thinking'}</div><div class="dots"><span></span><span></span><span></span></div>`;
+  }
+
+  function showErr(el, msg) {
+    el.innerHTML = `<div class="err">${msg}</div>`;
+  }
+
+  async function ai(key, sys, msg) {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: sys,
+        messages: [{ role: 'user', content: msg }]
+      })
+    });
+    const d = await res.json();
+    if (d.error) throw new Error(d.error.message);
+    return d.content?.[0]?.text || '';
+  }
+
+  async function doSum() {
+    const key = getKey(); if (!key) return;
+    const n = document.getElementById('sum-notes').value.trim();
+    if (!n) { alert('Paste some notes first.'); return; }
+    const style = document.getElementById('sum-style').value;
+    const o = document.getElementById('sum-out');
+    spin(o, 'Summarizing');
+    try {
+      const res = await ai(key,
+        `You are an expert ${sub} tutor. Summarize student notes in ${style} format. Be thorough yet concise. Use plain text only, no asterisks or markdown symbols.`,
+        `Subject: ${sub}\n\nNotes:\n${n}`
+      );
+      o.innerHTML = `<div class="out-label">Summary — ${sub}</div><div class="out-text">${res}</div>`;
+    } catch(e) { showErr(o, 'Error: ' + e.message); }
+  }
+
+  async function doQuiz() {
+    const key = getKey(); if (!key) return;
+    const n = document.getElementById('quiz-notes').value.trim();
+    if (!n) { alert('Paste some notes first.'); return; }
+    const cnt = document.getElementById('quiz-n').value;
+    const typ = document.getElementById('quiz-t').value;
+    const o = document.getElementById('quiz-out');
+    o.innerHTML = '<div class="out-box"><div class="out-label">Building your quiz</div><div class="dots"><span></span><span></span><span></span></div></div>';
+    try {
+      let raw = await ai(key,
+        `You are an expert ${sub} tutor. Create a ${typ} quiz with exactly ${cnt} questions.
+Return ONLY valid JSON, no other text, no backticks:
+{"questions":[{"q":"question text","options":["A. first","B. second","C. third","D. fourth"],"answer":"A"}]}
+For true/false use only A and B options labeled "A. True" and "B. False".`,
+        `Subject: ${sub}\nNotes:\n${n}`
+      );
+      raw = raw.replace(/```json|```/g, '').trim();
+      const qs = JSON.parse(raw).questions;
+      let h = '';
+      qs.forEach((q, i) => {
+        h += `<div class="qcard"><p>${i+1}. ${q.q}</p>`;
+        (q.options || []).forEach(op => {
+          const lt = op[0];
+          const txt = op.slice(3);
+          h += `<div class="opt" onclick="chk(this,'${lt}','${q.answer}')"><span class="lett">${lt}</span>${txt}</div>`;
+        });
+        h += '</div>';
+      });
+      o.innerHTML = h;
+    } catch(e) {
+      o.innerHTML = `<div class="err">Could not generate quiz — ${e.message}. Try again.</div>`;
+    }
+  }
+
+  function chk(el, sel, ans) {
+    el.parentElement.querySelectorAll('.opt').forEach(o => {
+      o.classList.add('lock');
+      if (o.querySelector('.lett').textContent.trim() === ans) o.classList.add('ok');
+    });
+    if (sel !== ans) el.classList.add('no');
+  }
+
+  async function doExp() {
+    const key = getKey(); if (!key) return;
+    const c = document.getElementById('exp-input').value.trim();
+    if (!c) { alert('Enter a concept first.'); return; }
+    const o = document.getElementById('exp-out');
+    spin(o, 'Explaining');
+    const map = {
+      ELI5: 'Explain like I am 5 years old. Use simple words and fun analogies, zero jargon.',
+      Beginner: 'Explain for someone new to the topic with simple language and relatable examples.',
+      Intermediate: 'Explain for a student who knows the basics. Use proper terminology and real context.',
+      Advanced: 'Explain in depth. Include mechanisms, nuance, and edge cases for a knowledgeable student.',
+      Expert: 'Explain at graduate level. Be technically precise and assume deep domain knowledge.'
+    };
+    try {
+      const res = await ai(key,
+        `You are an expert ${sub} educator. ${map[lv]} Use plain text only, no asterisks or markdown symbols.`,
+        `Concept: ${c}\nSubject: ${sub}`
+      );
+      o.innerHTML = `<div class="out-label">${c} — ${lv}</div><div class="out-text">${res}</div>`;
+    } catch(e) { showErr(o, 'Error: ' + e.message); }
+  }
+
+  async function doChain() {
+    const key = getKey(); if (!key) return;
+    const n = document.getElementById('chain-notes').value.trim();
+    if (!n) { alert('Paste some notes first.'); return; }
+    chainAs = {};
+    const o = document.getElementById('chain-out');
+    const s1 = document.getElementById('cs1'), s2 = document.getElementById('cs2'), s3 = document.getElementById('cs3');
+    s1.className = 'step go'; s2.className = 'step'; s3.className = 'step';
+    o.innerHTML = '<div class="out-box"><div class="out-label">Step 1 — summarizing your notes</div><div class="dots"><span></span><span></span><span></span></div></div>';
+
+    try {
+      chainSum = await ai(key,
+        `You are an expert ${sub} tutor. Summarize these notes into 5 clear bullet points. Plain text only, no asterisks.`,
+        `Subject: ${sub}\n\nNotes:\n${n}`
+      );
+      s1.className = 'step done'; s2.className = 'step go';
+
+      o.innerHTML = `<div class="out-box"><div class="out-label">Step 1 — summary</div><div class="out-text">${chainSum}</div></div>
+        <div class="out-box" style="margin-top:10px"><div class="out-label">Step 2 — generating quiz</div><div class="dots"><span></span><span></span><span></span></div></div>`;
+
+      let raw = await ai(key,
+        `You are an expert ${sub} tutor. Create exactly 3 multiple choice questions from this summary.
+Return ONLY valid JSON, no backticks:
+{"questions":[{"q":"question","options":["A. opt","B. opt","C. opt","D. opt"],"answer":"A"}]}`,
+        `Summary:\n${chainSum}`
+      );
+      raw = raw.replace(/```json|```/g, '').trim();
+      let qs = [];
+      try { qs = JSON.parse(raw).questions; } catch(e) {}
+      s2.className = 'step done'; s3.className = 'step';
+
+      let qh = '';
+      qs.forEach((q, i) => {
+        qh += `<div class="qcard"><p>${i+1}. ${q.q}</p>`;
+        (q.options || []).forEach(op => {
+          const lt = op[0];
+          const txt = op.slice(3);
+          const enc = encodeURIComponent(JSON.stringify(qs));
+          qh += `<div class="opt" onclick="cqc(this,'${lt}','${q.answer}',${i},${qs.length},'${enc}','${key}')"><span class="lett">${lt}</span>${txt}</div>`;
+        });
+        qh += '</div>';
+      });
+
+      o.innerHTML = `<div class="out-box"><div class="out-label">Step 1 — summary</div><div class="out-text">${chainSum}</div></div>
+        <hr class="div">
+        <div class="out-label" style="margin-bottom:10px">Step 2 — answer to unlock feedback</div>
+        ${qh}
+        <div id="cfb"></div>`;
+    } catch(e) {
+      o.innerHTML = `<div class="err">Error: ${e.message}</div>`;
+    }
+  }
+
+  async function cqc(el, sel, ans, qi, total, qenc, key) {
+    el.parentElement.querySelectorAll('.opt').forEach(o => {
+      o.classList.add('lock');
+      if (o.querySelector('.lett').textContent.trim() === ans) o.classList.add('ok');
+    });
+    if (sel !== ans) el.classList.add('no');
+    chainAs[qi] = sel === ans;
+
+    if (Object.keys(chainAs).length === total) {
+      const score = Object.values(chainAs).filter(Boolean).length;
+      const qs = JSON.parse(decodeURIComponent(qenc));
+      const wrong = qs.filter((_, i) => !chainAs[i]).map(q => q.q).join('; ');
+      const fb = document.getElementById('cfb');
+      fb.innerHTML = '<hr class="div"><div class="out-label">Step 3 — personalized feedback</div><div class="dots"><span></span><span></span><span></span></div>';
+      document.getElementById('cs3').className = 'step go';
+      try {
+        const res = await ai(key,
+          `You are a warm, supportive ${sub} tutor. Give personalized, encouraging study feedback. Plain text only, no asterisks.`,
+          `Subject: ${sub}\nScore: ${score}/${total}\nWrong questions: ${wrong || 'None — perfect!'}\nSummary studied: ${chainSum}\n\nGive 2-3 sentences of feedback and 2 specific study tips.`
+        );
+        fb.innerHTML = `<hr class="div"><div class="out-label">Step 3 — feedback (${score}/${total} correct)</div><div class="out-text">${res}</div>`;
+        document.getElementById('cs3').className = 'step done';
+      } catch(e) {
+        fb.innerHTML = `<div class="err">Error: ${e.message}</div>`;
+      }
+      chainAs = {};
+    }
+  }
+</script>
+</body>
+</html>
